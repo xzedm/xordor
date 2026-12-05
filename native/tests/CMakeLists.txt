@@ -10,8 +10,10 @@ add_executable(engine_tests
   log_tests.cpp
   math_tests.cpp
   model_tests.cpp
+  physics_tests.cpp
   primitives_tests.cpp
   scene_tests.cpp
+  scripting_tests.cpp
   serializer_tests.cpp
   shader_log_tests.cpp
   time_tests.cpp
@@ -26,7 +28,7 @@ if(XE_BUILD_EDITOR)
 endif()
 
 # Each test file shows up as its own entry in `ctest`, so a failure names the module.
-foreach(suite assets camera ecs geometry image input log math models primitives scene serializer shaderlog time)
+foreach(suite assets camera ecs geometry image input log math models physics primitives scene scripting serializer shaderlog time)
   add_test(NAME ${suite} COMMAND engine_tests --test-suite=${suite})
 endforeach()
 

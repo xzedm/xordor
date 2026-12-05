@@ -111,4 +111,40 @@ TEST_SUITE("geometry") {
         CHECK(signedAngle(x, z, Math::WorldUp) == doctest::Approx(-Math::HalfPi));
         CHECK(Math::nearlyEqual(glm::angleAxis(Math::HalfPi, Math::WorldUp) * x, -z, 1e-5f));
     }
+
+    TEST_CASE("penetration: boxes are pushed apart along the axis of least overlap") {
+        const Aabb floor{Vec3(-5.0f, -1.0f, -5.0f), Vec3(5.0f, 0.0f, 5.0f)};
+        const Aabb crate = Aabb::fromCenter(Vec3(1.0f, 0.4f, 0.0f), Vec3(0.5f)); // sunk 0.1 m into the floor
+        const auto p = penetration(crate, floor);
+        REQUIRE(p);
+        CHECK(Math::nearlyEqual(p->normal, Vec3(0.0f, 1.0f, 0.0f))); // straight up, not sideways
+        CHECK(p->depth == doctest::Approx(0.1f));
+        // From the other side: the floor would be pushed down.
+        CHECK(Math::nearlyEqual(penetration(floor, crate)->normal, Vec3(0.0f, -1.0f, 0.0f)));
+        // Just touching, or apart: nothing to do.
+        CHECK_FALSE(penetration(Aabb::fromCenter(Vec3(0.0f, 0.5f, 0.0f), Vec3(0.5f)), floor));
+        CHECK_FALSE(penetration(Aabb::fromCenter(Vec3(0.0f, 3.0f, 0.0f), Vec3(0.5f)), floor));
+    }
+
+    TEST_CASE("penetration: spheres, and a sphere against a box (outside and inside)") {
+        const auto ss = penetration(Sphere{Vec3(1.5f, 0.0f, 0.0f), 1.0f}, Sphere{Vec3(0.0f), 1.0f});
+        REQUIRE(ss);
+        CHECK(Math::nearlyEqual(ss->normal, Vec3(1.0f, 0.0f, 0.0f)));
+        CHECK(ss->depth == doctest::Approx(0.5f));
+
+        const Aabb box{Vec3(-1.0f), Vec3(1.0f)};
+        const auto outside = penetration(Sphere{Vec3(0.0f, 1.3f, 0.0f), 0.5f}, box);
+        REQUIRE(outside);
+        CHECK(Math::nearlyEqual(outside->normal, Vec3(0.0f, 1.0f, 0.0f)));
+        CHECK(outside->depth == doctest::Approx(0.2f));
+        const auto inside = penetration(Sphere{Vec3(0.8f, 0.0f, 0.0f), 0.5f}, box); // center inside, near +X face
+        REQUIRE(inside);
+        CHECK(Math::nearlyEqual(inside->normal, Vec3(1.0f, 0.0f, 0.0f)));
+        CHECK(inside->depth == doctest::Approx(0.7f)); // 0.2 to the face, plus the radius
+        // Box against sphere is the same push, reversed.
+        CHECK(Math::nearlyEqual(penetration(box, Sphere{Vec3(0.0f, 1.3f, 0.0f), 0.5f})->normal, Vec3(0.0f, -1.0f, 0.0f)));
+        // Applying the push really separates them.
+        const Sphere moved{Vec3(0.0f, 1.3f, 0.0f) + outside->normal * outside->depth, 0.5f};
+        CHECK_FALSE(penetration(moved, box));
+    }
 }

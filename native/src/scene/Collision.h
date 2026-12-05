@@ -30,6 +30,8 @@ struct WorldCollider {
 
 WorldCollider toWorld(const Collider& collider, const Mat4& world);
 bool overlaps(const WorldCollider& a, const WorldCollider& b);
+// How to push `a` out of `b` (Geometry.h), whatever their shapes.
+std::optional<Penetration> penetration(const WorldCollider& a, const WorldCollider& b);
 
 // Every pair of entities whose colliders overlap, each pair once.
 // Child colliders count separately from their parents', and a parent and

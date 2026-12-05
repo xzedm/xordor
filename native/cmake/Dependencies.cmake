@@ -96,6 +96,49 @@ target_link_libraries(imgui PUBLIC glfw)
 set(XE_IMGUI_FONT_DIR ${imgui_SOURCE_DIR}/misc/fonts CACHE INTERNAL "")
 endif()
 
+# ---------------------------------------------------------------- Lua: the scripting language
+# Lua's own repository has no CMake file, so FetchContent only downloads it
+# and we compile the C sources into a library ourselves (everything except
+# the stand-alone lua / luac programs and the test harness).
+FetchContent_Declare(lua
+  GIT_REPOSITORY https://github.com/lua/lua.git
+  GIT_TAG        v5.4.7
+  GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(lua)
+set(XE_LUA_SOURCES lapi lcode lctype ldebug ldo ldump lfunc lgc llex lmem lobject lopcodes lparser
+    lstate lstring ltable ltm lundump lvm lzio lauxlib lbaselib lcorolib ldblib liolib lmathlib
+    loadlib loslib lstrlib ltablib lutf8lib linit)
+list(TRANSFORM XE_LUA_SOURCES PREPEND ${lua_SOURCE_DIR}/)
+list(TRANSFORM XE_LUA_SOURCES APPEND .c)
+add_library(lua STATIC ${XE_LUA_SOURCES})
+set_target_properties(lua PROPERTIES LINKER_LANGUAGE C)
+target_include_directories(lua SYSTEM PUBLIC ${lua_SOURCE_DIR})
+if(UNIX AND NOT APPLE)
+  target_compile_definitions(lua PRIVATE LUA_USE_LINUX)   # POSIX features, dlopen for C modules
+  target_link_libraries(lua PRIVATE ${CMAKE_DL_LIBS} m)
+elseif(APPLE)
+  target_compile_definitions(lua PRIVATE LUA_USE_MACOSX)
+endif()
+
+# ---------------------------------------------------------------- sol2: C++ <-> Lua bindings
+# Header-only. Its CMake file is skipped (SOURCE_SUBDIR points at a folder
+# without one): we only need the include folder, and its CMake would go
+# looking for a Lua of its own.
+FetchContent_Declare(sol2
+  GIT_REPOSITORY https://github.com/ThePhD/sol2.git
+  GIT_TAG        v3.5.0
+  GIT_SHALLOW    TRUE
+  SOURCE_SUBDIR  xe-no-cmake
+)
+FetchContent_MakeAvailable(sol2)
+add_library(sol2 INTERFACE)
+target_include_directories(sol2 SYSTEM INTERFACE ${sol2_SOURCE_DIR}/include)
+target_link_libraries(sol2 INTERFACE lua)
+# Every check on: a script passing the wrong type gets a Lua error with a
+# message, never undefined behavior. Costs a little speed; worth it here.
+target_compile_definitions(sol2 INTERFACE SOL_ALL_SAFETIES_ON=1)
+
 # ---------------------------------------------------------------- doctest: unit tests
 if(XE_BUILD_TESTS)
   set(DOCTEST_NO_INSTALL ON CACHE BOOL "" FORCE)

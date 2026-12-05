@@ -170,4 +170,4 @@ The editor's logic (commands, gizmo math, hints) is unit-tested without a window
 - **Keyboard shortcuts rely on ImGui's key state.** Taps shorter than a frame can be missed at very low frame rates, which only shows up with synthetic input.
 - Tested on Linux with Mesa only. The Windows and macOS commands follow the same CMake flow but weren't run here; on HiDPI screens the UI may look small (no DPI scaling yet).
 
-**Next: Phase 6, gameplay.** Lua scripting through sol2, with script components the inspector can show, hot-reloaded scripts, a player controller, collision response (pushing objects apart), an event system (collision enter / exit, triggers), and Play / Stop in the editor.
+**Next: [Phase 6, gameplay](phase-6.md).** Lua scripting through sol2, with script components the inspector can show, hot-reloaded scripts, a player controller, collision response (pushing objects apart), an event system (collision enter / exit, triggers), and Play / Stop in the editor.

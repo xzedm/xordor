@@ -104,6 +104,36 @@ void EditorApp::onFramebufferResize(int, int) {
 
 // ---------------------------------------------------------------- the frame
 
+void EditorApp::onBeginFrame(double frameSeconds) {
+    // Scripts get the keyboard only while the mouse is over the viewport (so
+    // typing in the inspector doesn't move the player) and not while flying.
+    if (runtime_) runtime_->frame(input(), frameSeconds, viewportHovered_ && !flying_);
+}
+
+void EditorApp::onFixedUpdate(double dt) {
+    if (runtime_) runtime_->fixedStep(static_cast<float>(dt));
+}
+
+void EditorApp::startPlay() {
+    if (playing()) return;
+    commitEdit(true);
+    playSnapshot_ = serializer_.toJson(doc_.scene);
+    runtime_ = std::make_unique<GameRuntime>(doc_.scene, registry_, serializer_);
+    ENGINE_INFO("Playing. Changes made now are thrown away on Stop (F5 or Esc).");
+}
+
+void EditorApp::stopPlay() {
+    if (!playing()) return;
+    runtime_.reset(); // it refers to the scene: drop it before replacing the scene
+    std::string error;
+    if (!serializer_.fromJson(playSnapshot_, doc_.scene, &error)) {
+        ENGINE_ERROR("Could not restore the scene after playing: ", error); // shouldn't happen: we wrote it
+    }
+    playSnapshot_ = nullptr;
+    if (doc_.scene.findById(doc_.selected).isNull()) doc_.selected = 0;
+    ENGINE_INFO("Stopped. The scene is back as it was before Play.");
+}
+
 void EditorApp::onUpdate(double frameSeconds) {
     frameSeconds_ = static_cast<float>(frameSeconds);
     // The close button: ask about unsaved changes first.
@@ -117,7 +147,8 @@ void EditorApp::onUpdate(double frameSeconds) {
     renderer_->reloadShadersIfChanged(frameSeconds);
 }
 
-void EditorApp::onRender(double) {
+void EditorApp::onRender(double alpha) {
+    renderAlpha_ = static_cast<float>(alpha);
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
@@ -254,6 +285,7 @@ void EditorApp::drawMenuBar() {
         ImGui::TextUnformatted("Left click selects. W / E / R: move / rotate / scale. Hold Ctrl to snap.");
         ImGui::TextUnformatted("F focuses the selection. Drag assets from Content into the viewport.");
         ImGui::TextUnformatted("Outliner: drag an entity onto another to parent it.");
+        ImGui::TextUnformatted("F5 plays the scene in the viewport (mouse over it for the game's keys); F5 or Esc stops.");
         ImGui::EndMenu();
     }
     ImGui::EndMainMenuBar();
@@ -265,6 +297,12 @@ void EditorApp::handleShortcuts() {
         return; // typing in a text box, or WASD is flying the camera
     }
     const bool ctrl = io.KeyCtrl;
+    if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) playing() ? stopPlay() : startPlay();
+    if (playing()) {
+        // While playing, plain keys belong to the game; only Esc stops.
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) stopPlay();
+        return;
+    }
     if (ctrl && ImGui::IsKeyPressed(ImGuiKey_Z, false)) io.KeyShift ? redo() : undo();
     if (ctrl && ImGui::IsKeyPressed(ImGuiKey_Y, false)) redo();
     if (ctrl && ImGui::IsKeyPressed(ImGuiKey_S, false)) saveScene();
@@ -338,6 +376,7 @@ void EditorApp::drawSaveAsPopup() {
 // ---------------------------------------------------------------- document
 
 void EditorApp::newScene() {
+    stopPlay();
     // Not empty: a camera, a sun and a floor, so there's something to see.
     Scene scene;
     const Entity cam = scene.createEntity("Main Camera");
@@ -362,6 +401,7 @@ void EditorApp::newScene() {
 }
 
 bool EditorApp::openScene(const std::string& relativePath) {
+    stopPlay();
     std::string error;
     Scene loaded;
     if (!serializer_.load(registry_.root() + "/" + relativePath, loaded, &error)) {
@@ -392,6 +432,10 @@ bool EditorApp::saveScene() {
 }
 
 bool EditorApp::saveSceneAs(const std::string& relativePath) {
+    if (playing()) {
+        ENGINE_WARN("Stop playing before saving: what happens in play mode isn't kept.");
+        return false;
+    }
     commitEdit(true);
     const std::string path = registry_.root() + "/" + relativePath;
     std::error_code ec;
@@ -409,17 +453,24 @@ bool EditorApp::saveSceneAs(const std::string& relativePath) {
 }
 
 void EditorApp::execute(std::unique_ptr<Command> command) {
+    if (playing()) {
+        // Allowed (poke the running game), but not recorded: Stop undoes it all anyway.
+        command->apply(doc_);
+        return;
+    }
     commitEdit(true); // a live edit in progress becomes its own undo step first
     undo_.execute(std::move(command), doc_);
 }
 
 void EditorApp::undo() {
+    if (playing()) return;
     commitEdit(true);
     if (undo_.canUndo()) ENGINE_INFO("Undo ", undo_.undoName());
     undo_.undo(doc_);
 }
 
 void EditorApp::redo() {
+    if (playing()) return;
     commitEdit(true);
     if (undo_.canRedo()) ENGINE_INFO("Redo ", undo_.redoName());
     undo_.redo(doc_);
@@ -452,7 +503,7 @@ void EditorApp::duplicateSelected() {
 
 void EditorApp::updateTitle() {
     const std::string title = std::string("Xordor Editor  |  ") + (scenePath_.empty() ? "(unsaved scene)" : scenePath_) +
-                              (undo_.isDirty() ? " *" : "");
+                              (undo_.isDirty() ? " *" : "") + (playing() ? "   [PLAYING]" : "");
     if (title != lastTitle_) {
         window().setTitle(title);
         lastTitle_ = title;

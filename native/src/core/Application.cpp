@@ -64,6 +64,7 @@ int Application::run() {
 
         // 1. Events: keyboard, mouse and window changes update Input now.
         window_->pollEvents();
+        onBeginFrame(std::min(frameSeconds, MaxFrameSeconds));
 
         // 2. Fixed updates: as many as the real time that passed calls for.
         const int steps = timestep_.advance(frameSeconds);

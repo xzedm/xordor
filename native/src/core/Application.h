@@ -3,6 +3,7 @@
 // on...() functions it needs; run() calls them in this order every frame:
 //
 //   pollEvents()                       OS events -> Input
+//   onBeginFrame(frameTime)            read this frame's input, before any fixed step
 //   onFixedUpdate(dt)  x 0..N          gameplay and physics, always with the same dt
 //   onUpdate(frameTime)                things that should follow real time (cameras, UI)
 //   onRender(alpha)                    drawing; alpha = progress into the next fixed step
@@ -51,6 +52,10 @@ protected:
     // Override what you need. The defaults do nothing on purpose: an app that
     // has nothing to simulate simply doesn't override onFixedUpdate.
     virtual void onStart() {}
+    // Right after the frame's events arrive and before its fixed steps: the
+    // place to hand input to the simulation (see InputBuffer), so a key
+    // pressed this frame reaches this frame's steps, not the next frame's.
+    virtual void onBeginFrame(double frameSeconds) { (void)frameSeconds; }
     virtual void onFixedUpdate(double dt) { (void)dt; }
     virtual void onUpdate(double frameSeconds) { (void)frameSeconds; }
     virtual void onRender(double alpha) { (void)alpha; }

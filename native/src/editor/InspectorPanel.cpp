@@ -28,6 +28,7 @@ namespace Engine {
 // ---------------------------------------------------------------- live edits
 
 void EditorApp::noteEdit(Entity e, const std::string& key, const Json& before) {
+    if (playing()) return; // play-mode edits aren't recorded: Stop discards them
     const SceneId id = doc_.scene.idOf(e);
     if (pending_.active && (pending_.entity != id || pending_.key != key)) {
         commitEdit(true); // a different component: the previous edit is finished
@@ -38,7 +39,7 @@ void EditorApp::noteEdit(Entity e, const std::string& key, const Json& before) {
 }
 
 void EditorApp::commitEdit(bool force) {
-    if (!pending_.active) return;
+    if (!pending_.active || playing()) return;
     // Still dragging or typing? The gizmo isn't an ImGui widget, so it's asked separately.
     if (!force && ((ImGui::GetCurrentContext() && ImGui::IsAnyItemActive()) || gizmo_.isActive())) return;
     pending_.active = false;
@@ -153,8 +154,12 @@ bool EditorApp::editField(const std::string& componentKey, const std::string& pa
 
     if (hint.widget == FieldWidget::ReadOnly) {
         ImGui::TextDisabled("%s: %s", label.c_str(), value.is_string() ? value.get<std::string>().c_str() : value.dump().c_str());
-    } else if (hint.widget == FieldWidget::MeshAsset || hint.widget == FieldWidget::TextureAsset) {
-        changed = assetSlot(label, value, hint.widget == FieldWidget::MeshAsset ? AssetType::Mesh : AssetType::Texture);
+    } else if (hint.widget == FieldWidget::MeshAsset || hint.widget == FieldWidget::TextureAsset ||
+               hint.widget == FieldWidget::ScriptAsset) {
+        const AssetType type = hint.widget == FieldWidget::MeshAsset    ? AssetType::Mesh
+                               : hint.widget == FieldWidget::ScriptAsset ? AssetType::Script
+                                                                         : AssetType::Texture;
+        changed = assetSlot(label, value, type);
     } else if (value.is_object() && value.contains("id") && value.contains("path")) {
         // An asset reference without a hint (in an app's own component): guess the type from the file.
         const AssetRecord* record = registry_.find(readAssetId(value, "id"));
@@ -236,7 +241,7 @@ bool EditorApp::assetSlot(const std::string& label, Json& value, AssetType type)
     bool changed = false;
     AssetId chosen = current;
     if (ImGui::BeginCombo(label.c_str(), assetLabel(current).c_str())) {
-        if (type == AssetType::Texture && ImGui::Selectable("(none)", current.isNull())) chosen = AssetId{};
+        if (type != AssetType::Mesh && ImGui::Selectable("(none)", current.isNull())) chosen = AssetId{};
         if (type == AssetType::Mesh) {
             for (AssetId builtin : {BuiltinAssets::Cube, BuiltinAssets::Plane, BuiltinAssets::Sphere}) {
                 if (ImGui::Selectable(assetLabel(builtin).c_str(), builtin == current)) chosen = builtin;

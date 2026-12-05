@@ -40,6 +40,17 @@ void EditorApp::drawViewport() {
 
     // ---- toolbar
     ImGui::SetCursorPos(ImVec2(8.0f, ImGui::GetCursorPosY() + 4.0f));
+    const bool wasPlaying = playing();
+    ImGui::PushStyleColor(ImGuiCol_Button, wasPlaying ? ImVec4(0.75f, 0.25f, 0.2f, 1.0f) : ImVec4(0.2f, 0.55f, 0.3f, 1.0f));
+    if (ImGui::Button(wasPlaying ? "  Stop (F5)  " : "  Play (F5)  ")) {
+        deferred_.push_back([this, wasPlaying] { wasPlaying ? stopPlay() : startPlay(); });
+    }
+    ImGui::PopStyleColor();
+    if (wasPlaying) {
+        ImGui::SameLine();
+        ImGui::Checkbox("Game camera", &gameView_);
+    }
+    ImGui::SameLine(0.0f, 20.0f);
     int mode = static_cast<int>(gizmoMode_);
     ImGui::RadioButton("Move (W)", &mode, 0);
     ImGui::SameLine();
@@ -63,9 +74,15 @@ void EditorApp::drawViewport() {
     viewportTarget_->resize(width, height);
     viewportTarget_->bind();
     renderer_->setViewport(width, height);
-    const CameraView view = editorView(static_cast<float>(width) / static_cast<float>(height));
-    sceneRenderer_->selected = selected();
-    sceneRenderer_->renderView(doc_.scene, *assets_, view, 1.0f);
+    // Playing: look through the scene's own camera (unless unticked), and
+    // blend between fixed steps like the game does. Editing: the editor camera.
+    const float aspect = static_cast<float>(width) / static_cast<float>(height);
+    const Entity gameCamera = playing() && gameView_ ? doc_.scene.primaryCamera() : NullEntity;
+    const float alpha = playing() ? renderAlpha_ : 1.0f;
+    const CameraView view = gameCamera.isNull() ? editorView(aspect) : cameraViewFor(doc_.scene, gameCamera, aspect, alpha);
+    sceneRenderer_->selected = playing() && gameView_ ? NullEntity : selected();
+    sceneRenderer_->showIcons = !(playing() && gameView_);
+    sceneRenderer_->renderView(doc_.scene, *assets_, view, alpha);
     Framebuffer::bindDefault();
 
     // OpenGL's row 0 is the bottom, ImGui's top: flip v when showing it.
@@ -110,13 +127,15 @@ void EditorApp::drawViewport() {
     }
 
     // ---- fly: right mouse held over the viewport (keeps flying until released)
-    if (viewportHovered_ && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) flying_ = true;
+    // (Not while playing through the game's camera: the game owns the view.)
+    const bool gameOwnsView = playing() && gameView_;
+    if (viewportHovered_ && ImGui::IsMouseClicked(ImGuiMouseButton_Right) && !gameOwnsView) flying_ = true;
     if (!ImGui::IsMouseDown(ImGuiMouseButton_Right)) flying_ = false;
     updateEditorCamera(frameSeconds_);
 
     // ---- gizmo on the selection
     const Entity sel = selected();
-    if (!sel.isNull() && !flying_) {
+    if (!sel.isNull() && !flying_ && !gameOwnsView) {
         GizmoViewport gv{view, pos, size};
         GizmoSnap snap = snap_;
         snap.enabled = snap_.enabled || io.KeyCtrl;
@@ -131,7 +150,8 @@ void EditorApp::drawViewport() {
     }
 
     // ---- click to select (not when the click grabbed the gizmo)
-    if (viewportHovered_ && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gizmo_.isHovered() && !gizmo_.isActive()) {
+    if (viewportHovered_ && !gameOwnsView && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gizmo_.isHovered() &&
+        !gizmo_.isActive()) {
         pickAt(mouse, pos, size);
     }
 
@@ -140,7 +160,16 @@ void EditorApp::drawViewport() {
     std::snprintf(overlay, sizeof overlay, "%.0f FPS   %zu entities   %d draws   camera %.1f m/s", stats().fps,
                   doc_.scene.entityCount(), renderer_->stats().drawCalls, flyController_.speed);
     ImGui::GetWindowDrawList()->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 6.0f), IM_COL32(255, 255, 255, 200), overlay);
-    if (sel.isNull()) {
+    if (playing()) {
+        // An orange frame and a reminder that this is a temporary copy.
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        draw->AddRect(imagePos, ImVec2(imagePos.x + size.x, imagePos.y + size.y), IM_COL32(255, 140, 40, 255), 0.0f, 0, 3.0f);
+        draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 24.0f), IM_COL32(255, 170, 80, 255),
+                      "PLAYING: changes are thrown away on Stop. Mouse over the view for the game's keys.");
+        if (!runtime_->status().empty()) {
+            draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 42.0f), IM_COL32(255, 255, 255, 230), runtime_->status().c_str());
+        }
+    } else if (sel.isNull()) {
         ImGui::GetWindowDrawList()->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 24.0f), IM_COL32(255, 255, 255, 140),
                                             "Click to select. Right mouse + WASD to fly.");
     }

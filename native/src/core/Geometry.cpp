@@ -34,6 +34,68 @@ bool overlaps(const Sphere& s, const Aabb& box) {
     return glm::dot(d, d) <= s.radius * s.radius;
 }
 
+std::optional<Penetration> penetration(const Aabb& a, const Aabb& b) {
+    // On each axis, how far the two ranges overlap. The box can leave
+    // through whichever side needs the smallest push, so pick the axis with
+    // the least overlap and push toward A's side of B.
+    float best = std::numeric_limits<float>::max();
+    Penetration result;
+    for (int axis = 0; axis < 3; ++axis) {
+        const float overlap = std::min(a.max[axis] - b.min[axis], b.max[axis] - a.min[axis]);
+        if (overlap <= 0.0f) return std::nullopt; // a gap on any axis: no overlap at all
+        if (overlap < best) {
+            best = overlap;
+            result.normal = Vec3(0.0f);
+            result.normal[axis] = a.center()[axis] < b.center()[axis] ? -1.0f : 1.0f;
+        }
+    }
+    result.depth = best;
+    return result;
+}
+
+std::optional<Penetration> penetration(const Sphere& a, const Sphere& b) {
+    const Vec3 d = a.center - b.center;
+    const float distance = glm::length(d);
+    const float depth = a.radius + b.radius - distance;
+    if (depth <= 0.0f) return std::nullopt;
+    // Exactly the same center: any direction works; up is a sensible choice.
+    return Penetration{distance > 1e-6f ? d / distance : Vec3(0.0f, 1.0f, 0.0f), depth};
+}
+
+std::optional<Penetration> penetration(const Sphere& a, const Aabb& b) {
+    const Vec3 nearest = closestPoint(b, a.center);
+    const Vec3 d = a.center - nearest;
+    const float distance = glm::length(d);
+    if (distance > 1e-6f) {
+        // The center is outside the box: push straight away from the nearest point.
+        const float depth = a.radius - distance;
+        if (depth <= 0.0f) return std::nullopt;
+        return Penetration{d / distance, depth};
+    }
+    // The center is inside the box: leave through the nearest face.
+    Penetration result;
+    float best = std::numeric_limits<float>::max();
+    for (int axis = 0; axis < 3; ++axis) {
+        for (int side = 0; side < 2; ++side) {
+            const float toFace = side == 0 ? a.center[axis] - b.min[axis] : b.max[axis] - a.center[axis];
+            if (toFace < best) {
+                best = toFace;
+                result.normal = Vec3(0.0f);
+                result.normal[axis] = side == 0 ? -1.0f : 1.0f;
+            }
+        }
+    }
+    result.depth = best + a.radius;
+    return result;
+}
+
+std::optional<Penetration> penetration(const Aabb& a, const Sphere& b) {
+    // Pushing A out of B is pushing B out of A, backwards.
+    auto p = penetration(b, a);
+    if (p) p->normal = -p->normal;
+    return p;
+}
+
 Ray rayFromScreen(const Vec2& ndc, const Mat4& inverseViewProjection) {
     // Clip-space depth -1 is the near plane and +1 the far plane (OpenGL).
     // After un-projecting, divide by w to get back to ordinary 3D points.

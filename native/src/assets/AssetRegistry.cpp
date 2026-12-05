@@ -29,6 +29,7 @@ std::optional<AssetType> typeFromName(const std::string& name) {
     if (name == "texture") return AssetType::Texture;
     if (name == "mesh") return AssetType::Mesh;
     if (name == "scene") return AssetType::Scene;
+    if (name == "script") return AssetType::Script;
     return std::nullopt;
 }
 
@@ -51,6 +52,7 @@ AssetRegistry::AssetRegistry(std::string rootDirectory) : root_(std::move(rootDi
 std::optional<AssetType> AssetRegistry::typeForPath(const std::string& path) {
     const std::string p = lowercase(path);
     if (endsWith(p, ".scene.json")) return AssetType::Scene;
+    if (endsWith(p, ".lua")) return AssetType::Script;
     for (const char* ext : {".png", ".jpg", ".jpeg", ".tga", ".bmp"}) {
         if (endsWith(p, ext)) return AssetType::Texture;
     }
@@ -65,6 +67,7 @@ const char* AssetRegistry::typeName(AssetType type) {
     case AssetType::Texture: return "texture";
     case AssetType::Mesh: return "mesh";
     case AssetType::Scene: return "scene";
+    case AssetType::Script: return "script";
     }
     return "unknown";
 }
@@ -79,6 +82,7 @@ Json AssetRegistry::defaultSettings(AssetType type) {
         // Many tools export centimeters; scale 0.01 turns them into meters.
         return {{"scale", 1.0}};
     case AssetType::Scene:
+    case AssetType::Script:
         return Json::object();
     }
     return Json::object();

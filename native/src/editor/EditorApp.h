@@ -40,6 +40,7 @@
 #include "render/ForwardRenderer.h"
 #include "render/Framebuffer.h"
 #include "scene/SceneRenderer.h"
+#include "scripting/GameRuntime.h"
 
 #include <deque>
 #include <functional>
@@ -50,7 +51,7 @@
 namespace Engine {
 
 struct EditorOptions {
-    std::string scenePath = "scenes/sandbox.scene.json"; // relative to the assets folder
+    std::string scenePath = "scenes/playground.scene.json"; // relative to the assets folder
     long long frames = 0;         // stop after this many frames (automated checks)
     std::string screenshotPath;   // saved on the last frame of a --frames run
     std::string select;           // select the entity with this name at start
@@ -64,6 +65,8 @@ public:
 
 protected:
     void onStart() override;
+    void onBeginFrame(double frameSeconds) override;
+    void onFixedUpdate(double dt) override;
     void onUpdate(double frameSeconds) override;
     void onRender(double alpha) override;
     void onShutdown() override;
@@ -109,6 +112,13 @@ private:
     std::string assetLabel(AssetId id) const;
 
     // ---------------------------------------------------------------- document
+    // Play mode: the scene runs (scripts, physics) right in the viewport.
+    // Play keeps a JSON snapshot; Stop throws the running copy away and puts
+    // the snapshot back, so nothing that happens while playing is kept.
+    void startPlay();
+    void stopPlay();
+    bool playing() const { return runtime_ != nullptr; }
+
     void newScene();
     bool openScene(const std::string& relativePath);
     bool saveScene();                 // asks for a name if there's none yet
@@ -191,6 +201,12 @@ private:
     bool resetLayout_ = false;
     std::string lastTitle_;
     bool imguiReady_ = false;
+
+    // Play mode
+    std::unique_ptr<GameRuntime> runtime_;
+    Json playSnapshot_;
+    bool gameView_ = true;     // while playing, look through the scene's camera
+    float renderAlpha_ = 1.0f; // interpolation for smooth play-mode rendering
 };
 
 } // namespace Engine

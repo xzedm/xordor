@@ -121,7 +121,8 @@ void SceneSerializer::registerBuiltins() {
             return Json{{"shape", c.shape == ColliderShape::Sphere ? "sphere" : "box"},
                         {"halfExtents", jsonArray(c.halfExtents)},
                         {"radius", tidy(c.radius)},
-                        {"center", jsonArray(c.center)}};
+                        {"center", jsonArray(c.center)},
+                        {"isTrigger", c.isTrigger}};
         },
         [](Collider& c, const Json& j) {
             const std::string shape = readString(j, "shape", "box");
@@ -132,6 +133,27 @@ void SceneSerializer::registerBuiltins() {
             c.halfExtents = readVec3(j, "halfExtents", Vec3(0.5f));
             c.radius = readFloat(j, "radius", 0.5f);
             c.center = readVec3(j, "center", Vec3(0.0f));
+            c.isTrigger = readBool(j, "isTrigger", false);
+        });
+
+    registerComponent<RigidBody>(
+        "rigidBody",
+        [](const RigidBody& rb) {
+            // onGround isn't saved: it's worked out again by the first physics step.
+            return Json{{"velocity", jsonArray(rb.velocity)}, {"gravityScale", tidy(rb.gravityScale)}, {"kinematic", rb.kinematic}};
+        },
+        [](RigidBody& rb, const Json& j) {
+            rb.velocity = readVec3(j, "velocity", Vec3(0.0f));
+            rb.gravityScale = readFloat(j, "gravityScale", 1.0f);
+            rb.kinematic = readBool(j, "kinematic", false);
+        });
+
+    registerComponent<Script>(
+        "script",
+        [this](const Script& s) { return Json{{"script", assetRef(s.script)}, {"properties", s.properties}}; },
+        [this](Script& s, const Json& j) {
+            s.script = readAssetRef(j, "script");
+            s.properties = j.contains("properties") && j["properties"].is_object() ? j["properties"] : Json::object();
         });
 }
 

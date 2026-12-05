@@ -74,6 +74,21 @@ bool overlaps(const Sphere& a, const Sphere& b);
 bool overlaps(const Sphere& s, const Aabb& box);
 inline bool overlaps(const Aabb& box, const Sphere& s) { return overlaps(s, box); }
 
+// How to separate two overlapping shapes: push the *first* one `depth` meters
+// along `normal` (unit length, pointing away from the second). This is the
+// shortest push that ends the overlap, the "minimum translation vector".
+// Physics uses it to stop things passing through each other.
+struct Penetration {
+    Vec3 normal{0.0f, 1.0f, 0.0f};
+    float depth = 0.0f;
+};
+
+// Nothing if the shapes don't overlap (just touching counts as not overlapping).
+std::optional<Penetration> penetration(const Aabb& a, const Aabb& b);
+std::optional<Penetration> penetration(const Sphere& a, const Sphere& b);
+std::optional<Penetration> penetration(const Sphere& a, const Aabb& b);
+std::optional<Penetration> penetration(const Aabb& a, const Sphere& b);
+
 // The point of the box nearest to p (p itself if it's inside).
 Vec3 closestPoint(const Aabb& box, const Vec3& p);
 

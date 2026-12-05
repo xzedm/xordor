@@ -28,6 +28,7 @@ enum class FieldWidget {
     Degrees,      // angles in degrees (dragged `speed` degrees per pixel)
     MeshAsset,    // asset slot accepting meshes
     TextureAsset, // asset slot accepting textures
+    ScriptAsset,  // asset slot accepting Lua scripts
     Choice,       // one of `choices`
     ReadOnly,     // shown, not editable
 };

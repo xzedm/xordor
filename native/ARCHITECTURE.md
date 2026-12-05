@@ -19,7 +19,7 @@ core/       Log, Assert, Math (GLM wrapper), Geometry, Time, Input, Window, App 
 render/     Shader, Mesh, Texture, Camera, ForwardRenderer                        (Phase 2)
 scene/      Entity, Registry, Scene, components, SceneRenderer, collision         (Phases 3 and 6)
 assets/     AssetRegistry (.meta GUIDs), AssetManager caches, OBJ/glTF import, JSON scenes (Phase 4)
-scripting/  Lua state, bindings, ScriptComponent                                  (Phase 6)
+scripting/  ScriptHost (Lua + sol2 bindings), GameRuntime                       (Phase 6)
 editor/     Editor app: docking, viewport, outliner, inspector, undo/redo         (Phase 5)
 game/       The sample shooter, built only on the public engine API               (Phase 7)
 sandbox/    A playground app that grows with each phase
@@ -55,7 +55,8 @@ sandbox/    A playground app that grows with each phase
 | scene | `SceneRenderer` | The only bridge between scene and renderer: turns entities into draw calls |
 | assets | `AssetRegistry`, `AssetManager` | The registry maps GUIDs (kept in `.meta` files) to files; the manager loads each asset once and shares it. Scenes refer to assets by id, never by path |
 | assets | `SceneSerializer` | Scenes to and from readable JSON; apps register their own components |
-| scripting | `ScriptHost` | Owns the Lua state and calls `onStart`, `onUpdate`, `onCollision` on scripts |
+| scripting | `ScriptHost`, `GameRuntime` | The host owns the Lua state and calls `onStart`, `onUpdate`, `onCollisionEnter`... on scripts; the runtime runs scripts, physics and events in a fixed order, the same in the game and in editor Play mode |
+| scene | `PhysicsWorld`, `EventBus`, `ContactTracker` | Gravity and collision response; queued typed events; enter / exit from contact lists |
 | editor | `EditorApp`, `UndoStack`, `Gizmo`, panels | Edits a `Scene` through commands that can be undone; the inspector is generated from component JSON |
 
 ## How one frame flows from input to pixels
@@ -107,7 +108,7 @@ A custom language would teach parsing, not engines, and would take longer than e
 | cgltf (+ our own OBJ reader) | glTF / OBJ meshes. Chosen over Assimp: two formats don't justify a million-line dependency | 4 |
 | nlohmann/json | Scene and asset files | 4 |
 | Dear ImGui (docking) | Editor UI (gizmos are our own, on the engine's ray math) | 5 |
-| Lua 5.4, sol2 | Scripting | 6 |
+| Lua 5.4.7, sol2 3.5 | Scripting (fields bound as properties: Clang 18 rejects sol2's member-pointer path) | 6 |
 | miniaudio | Sound (optional) | later |
 
 All are fetched by CMake at configure time, pinned to exact versions, except glad, which is generated once and checked in.

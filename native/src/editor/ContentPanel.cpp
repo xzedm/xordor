@@ -22,6 +22,7 @@ const char* typeTag(AssetType type) {
     case AssetType::Texture: return "[tex]  ";
     case AssetType::Mesh: return "[mesh] ";
     case AssetType::Scene: return "[scene]";
+    case AssetType::Script: return "[lua]  ";
     }
     return "[?]    ";
 }
@@ -31,6 +32,7 @@ ImVec4 typeColor(AssetType type) {
     case AssetType::Texture: return ImVec4(0.55f, 0.8f, 1.0f, 1.0f);
     case AssetType::Mesh: return ImVec4(0.6f, 1.0f, 0.6f, 1.0f);
     case AssetType::Scene: return ImVec4(1.0f, 0.8f, 0.45f, 1.0f);
+    case AssetType::Script: return ImVec4(0.85f, 0.6f, 1.0f, 1.0f);
     }
     return ImVec4(1, 1, 1, 1);
 }

@@ -1,0 +1,964 @@
+{
+  "format": "xordor-scene",
+  "version": 1,
+  "environment": {
+    "clearColor": [0.47, 0.62, 0.8],
+    "skyAmbient": [0.2, 0.24, 0.32],
+    "groundAmbient": [0.1, 0.09, 0.08]
+  },
+  "entities": [
+    {
+      "id": 1,
+      "name": "Main Camera",
+      "transform": {
+        "position": [0.0, 4.0, 8.0],
+        "rotation": [-20.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "camera": {
+        "fovDegrees": 60,
+        "near": 0.05,
+        "far": 500,
+        "primary": true
+      },
+      "script": {
+        "script": {
+          "id": "13fc10aa-6657-4179-a740-45a2ffd6a690",
+          "path": "scripts/camera_follow.lua"
+        },
+        "properties": {
+          "target": "Player",
+          "distance": 7,
+          "height": 3.5,
+          "turnSpeed": 90,
+          "smoothing": 0.15
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Sun",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [-50.0, 35.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "light": {
+        "color": [1.0, 0.95, 0.88],
+        "intensity": 1.0
+      }
+    },
+    {
+      "id": 3,
+      "name": "Ground",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [60.0, 1.0, 60.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "path": "builtin:plane"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f20b2d7c-aa8f-412f-bc62-937eeab06309",
+            "path": "textures/checker.png"
+          },
+          "specular": 0.05,
+          "shininess": 32,
+          "uvScale": [7.5, 7.5]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, -0.5, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 4,
+      "name": "Player",
+      "transform": {
+        "position": [0.0, 1.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.4, 0.8, 0.4],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      },
+      "script": {
+        "script": {
+          "id": "02ab98b2-1d53-4649-830d-4ac4003e2bee",
+          "path": "scripts/player.lua"
+        },
+        "properties": {
+          "speed": 5,
+          "jumpSpeed": 8.5,
+          "camera": "Main Camera",
+          "spawn": [0.0, 2.0, 0.0],
+          "coins": 10
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Model",
+      "parent": 4,
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.8, 1.6, 0.8]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.25, 0.5, 1.0],
+          "albedo": null,
+          "specular": 0.5,
+          "shininess": 48,
+          "uvScale": [1.0, 1.0]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Visor",
+      "parent": 5,
+      "transform": {
+        "position": [0.0, 0.25, -0.5],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.7, 0.15, 0.1]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.1, 0.1, 0.12],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 96,
+          "uvScale": [1.0, 1.0]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Steps",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 8,
+      "name": "Step 1",
+      "parent": 7,
+      "transform": {
+        "position": [4.0, 0.25, -3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.5, 0.5, 1.5]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 9,
+      "name": "Step 2",
+      "parent": 7,
+      "transform": {
+        "position": [5.5, 0.5, -3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.5, 1.0, 1.5]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 10,
+      "name": "Step 3",
+      "parent": 7,
+      "transform": {
+        "position": [7.0, 0.75, -3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.5, 1.5, 1.5]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 11,
+      "name": "Step 4",
+      "parent": 7,
+      "transform": {
+        "position": [8.5, 1.0, -3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.5, 2.0, 1.5]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 12,
+      "name": "Barrels",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 13,
+      "name": "Barrel 1",
+      "parent": 12,
+      "transform": {
+        "position": [-3.0, 0.0, -2.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "e6a718e7-8488-4f51-b644-b368998b7ad2",
+          "path": "models/barrel.obj"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "dd43a532-7693-4731-a1e3-a3be7558841e",
+            "path": "textures/barrel.png"
+          },
+          "specular": 0.2,
+          "shininess": 24,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.38, 0.5, 0.38],
+        "radius": 0.5,
+        "center": [0.0, 0.5, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      }
+    },
+    {
+      "id": 14,
+      "name": "Barrel 2",
+      "parent": 12,
+      "transform": {
+        "position": [-4.0, 0.0, -1.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "e6a718e7-8488-4f51-b644-b368998b7ad2",
+          "path": "models/barrel.obj"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "dd43a532-7693-4731-a1e3-a3be7558841e",
+            "path": "textures/barrel.png"
+          },
+          "specular": 0.2,
+          "shininess": 24,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.38, 0.5, 0.38],
+        "radius": 0.5,
+        "center": [0.0, 0.5, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      }
+    },
+    {
+      "id": 15,
+      "name": "Barrel 3",
+      "parent": 12,
+      "transform": {
+        "position": [-3.5, 0.0, 0.2],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "e6a718e7-8488-4f51-b644-b368998b7ad2",
+          "path": "models/barrel.obj"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "dd43a532-7693-4731-a1e3-a3be7558841e",
+            "path": "textures/barrel.png"
+          },
+          "specular": 0.2,
+          "shininess": 24,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.38, 0.5, 0.38],
+        "radius": 0.5,
+        "center": [0.0, 0.5, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      }
+    },
+    {
+      "id": 16,
+      "name": "Rock",
+      "transform": {
+        "position": [-6.0, 0.35, -6.0],
+        "rotation": [0.0, 30.0, 0.0],
+        "scale": [2.0, 2.0, 2.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "bcc6a4a2-e0ff-4ef7-91ae-4c76216d7609",
+          "path": "models/rock.gltf"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.33, 0.31, 0.28],
+          "albedo": null,
+          "specular": 0.05,
+          "shininess": 8,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.45, 0.25, 0.45],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 17,
+      "name": "Sweeper",
+      "transform": {
+        "position": [-5.0, 0.6, 3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.2, 1.2, 1.2]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.9, 0.3, 0.2],
+          "albedo": null,
+          "specular": 0.6,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 0,
+        "kinematic": true
+      },
+      "script": {
+        "script": {
+          "id": "e0f70e96-1738-4dc1-b695-572d1574b0ef",
+          "path": "scripts/patrol.lua"
+        },
+        "properties": {
+          "from": [-5.0, 0.6, 3.0],
+          "to": [5.0, 0.6, 3.0],
+          "speed": 3
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Pole",
+      "transform": {
+        "position": [-7.0, 1.5, -1.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.3, 3.0, 0.3]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.4, 0.4, 0.42],
+          "albedo": null,
+          "specular": 0.2,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 19,
+      "name": "Blades",
+      "transform": {
+        "position": [-7.0, 3.2, -0.75],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [3.0, 0.3, 0.1]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.9, 0.85, 0.7],
+          "albedo": null,
+          "specular": 0.2,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "script": {
+        "script": {
+          "id": "ada3bcd3-1ed9-463e-90a3-c51dbfddbce6",
+          "path": "scripts/spinner.lua"
+        },
+        "properties": {
+          "axis": [0.0, 0.0, 1.0],
+          "degreesPerSecond": 90
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Coins",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 21,
+      "name": "Coin 1",
+      "parent": 20,
+      "transform": {
+        "position": [2.0, 1.0, 2.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 22,
+      "name": "Coin 2",
+      "parent": 20,
+      "transform": {
+        "position": [-2.0, 1.0, 3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 23,
+      "name": "Coin 3",
+      "parent": 20,
+      "transform": {
+        "position": [0.0, 1.0, -5.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 24,
+      "name": "Coin 4",
+      "parent": 20,
+      "transform": {
+        "position": [-5.0, 1.0, -4.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Coin 5",
+      "parent": 20,
+      "transform": {
+        "position": [3.0, 1.0, 5.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Coin 6",
+      "parent": 20,
+      "transform": {
+        "position": [6.0, 1.0, 2.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Coin 7",
+      "parent": 20,
+      "transform": {
+        "position": [-1.0, 1.0, 6.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Coin 8",
+      "parent": 20,
+      "transform": {
+        "position": [-7.0, 1.0, 4.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 1,
+          "collector": "Player",
+          "spin": 120
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Coin 9",
+      "parent": 20,
+      "transform": {
+        "position": [8.5, 3.0, -3.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.15]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "path": "builtin:sphere"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 0.78, 0.2],
+          "albedo": null,
+          "specular": 0.9,
+          "shininess": 64,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "sphere",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "e05e0993-fa3b-482c-9bc0-17f0aa5be612",
+          "path": "scripts/coin.lua"
+        },
+        "properties": {
+          "value": 2,
+          "collector": "Player",
+          "spin": 200
+        }
+      }
+    }
+  ]
+}

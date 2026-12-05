@@ -13,6 +13,8 @@
 #include "core/Math.h"
 #include "scene/Entity.h"
 
+#include <nlohmann/json.hpp>
+
 #include <string>
 #include <vector>
 
@@ -104,6 +106,33 @@ struct Collider {
     Vec3 halfExtents{0.5f}; // box: half the size along each local axis
     float radius = 0.5f;    // sphere
     Vec3 center{0.0f};      // offset from the entity's origin, in local space
+    // A trigger detects overlaps (and sends enter / exit events) but never
+    // pushes anything: pickups, checkpoints, "player entered the room".
+    bool isTrigger = false;
+};
+
+// Makes an entity move under physics (scene/Physics.h): gravity pulls it, its
+// velocity moves it, and colliders push it out of whatever it runs into.
+// Entities with a Collider but no RigidBody are static: walls, floors, crates
+// that never move by themselves.
+struct RigidBody {
+    Vec3 velocity{0.0f};     // meters per second, world space
+    float gravityScale = 1.0f; // 0 = floats, 2 = falls twice as hard
+    // Kinematic bodies are moved by scripts only: no gravity, never pushed.
+    // They still push dynamic bodies (moving platforms, doors).
+    bool kinematic = false;
+    // Written by each physics step: true while standing on something
+    // (pushed upward by a contact). Scripts read it to allow jumping.
+    bool onGround = false;
+};
+
+// Attaches a Lua script asset (scripting/ScriptHost.h). `properties` are
+// values the script reads as self.props, editable per entity in the
+// inspector: one "coin.lua" can be worth 1 here and 5 there.
+// (JSON, so any number, text, true/false, [x, y, z] or nested table fits.)
+struct Script {
+    AssetId script;
+    nlohmann::ordered_json properties = nlohmann::ordered_json::object();
 };
 
 } // namespace Engine

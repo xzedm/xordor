@@ -42,6 +42,15 @@ bool overlaps(const WorldCollider& a, const WorldCollider& b) {
     return overlaps(a.box, b.box);
 }
 
+std::optional<Penetration> penetration(const WorldCollider& a, const WorldCollider& b) {
+    const bool aSphere = a.shape == ColliderShape::Sphere;
+    const bool bSphere = b.shape == ColliderShape::Sphere;
+    if (aSphere && bSphere) return penetration(a.sphere, b.sphere);
+    if (aSphere) return penetration(a.sphere, b.box);
+    if (bSphere) return penetration(a.box, b.sphere);
+    return penetration(a.box, b.box);
+}
+
 namespace {
 
 struct Entry {

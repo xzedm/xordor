@@ -48,6 +48,7 @@ add_library(XordorEngine STATIC
   src/core/AssetId.cpp
   src/core/Geometry.cpp
   src/core/Input.cpp
+  src/core/InputBuffer.cpp
   src/core/Log.cpp
   src/core/Math.cpp
   src/core/Paths.cpp
@@ -67,9 +68,13 @@ add_library(XordorEngine STATIC
   src/render/StbImpl.cpp
   src/render/Texture.cpp
   src/scene/Collision.cpp
+  src/scene/Events.cpp
+  src/scene/Physics.cpp
   src/scene/Registry.cpp
   src/scene/Scene.cpp
   src/scene/SceneRenderer.cpp
+  src/scripting/GameRuntime.cpp
+  src/scripting/ScriptHost.cpp
 )
 add_library(Xordor::Engine ALIAS XordorEngine)
 
@@ -82,7 +87,7 @@ target_include_directories(XordorEngine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 # nlohmann_json is PUBLIC: asset headers use its Json type in their API.
 target_link_libraries(XordorEngine
   PUBLIC glm::glm glad nlohmann_json::nlohmann_json
-  PRIVATE glfw stb cgltf
+  PRIVATE glfw stb cgltf sol2
 )
 target_compile_definitions(XordorEngine PUBLIC
   GLM_FORCE_XYZW_ONLY    # vec.x/.y/.z/.w only (no .r/.s aliases): clearer and faster to compile
@@ -100,6 +105,8 @@ if(XE_BUILD_EDITOR)
 endif()
 
 # ---------------------------------------------------------------- apps and tests
+add_subdirectory(src/game)
+
 if(XE_BUILD_SANDBOX)
   add_subdirectory(src/sandbox)
 endif()

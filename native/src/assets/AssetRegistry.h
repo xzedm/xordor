@@ -29,7 +29,7 @@
 
 namespace Engine {
 
-enum class AssetType { Texture, Mesh, Scene };
+enum class AssetType { Texture, Mesh, Scene, Script };
 
 struct AssetRecord {
     AssetId id;
