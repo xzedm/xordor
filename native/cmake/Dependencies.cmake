@@ -147,5 +147,12 @@ if(XE_BUILD_TESTS)
     GIT_TAG        v2.4.11
     GIT_SHALLOW    TRUE
   )
+  # doctest 2.4.11 says cmake_minimum_required(VERSION 3.0). CMake 4 removed
+  # compatibility with anything older than 3.5 and stops with an error; this
+  # variable (understood by CMake 3.27+, ignored by older ones) tells it to
+  # treat that line as 3.5. Set only around doctest, then restored.
+  set(XE_SAVED_POLICY_MINIMUM "${CMAKE_POLICY_VERSION_MINIMUM}")
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
   FetchContent_MakeAvailable(doctest)
+  set(CMAKE_POLICY_VERSION_MINIMUM "${XE_SAVED_POLICY_MINIMUM}")
 endif()
