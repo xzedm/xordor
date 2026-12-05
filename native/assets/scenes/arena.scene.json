@@ -1,0 +1,926 @@
+{
+  "format": "xordor-scene",
+  "version": 1,
+  "environment": {
+    "clearColor": [0.16, 0.18, 0.24],
+    "skyAmbient": [0.22, 0.25, 0.33],
+    "groundAmbient": [0.1, 0.09, 0.08]
+  },
+  "entities": [
+    {
+      "id": 1,
+      "name": "Main Camera",
+      "transform": {
+        "position": [0.0, 13.0, 9.0],
+        "rotation": [-55.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "camera": {
+        "fovDegrees": 55,
+        "near": 0.1,
+        "far": 300,
+        "primary": true
+      },
+      "script": {
+        "script": {
+          "id": "13fc10aa-6657-4179-a740-45a2ffd6a690",
+          "path": "scripts/camera_follow.lua"
+        },
+        "properties": {
+          "target": "Player",
+          "distance": 8,
+          "height": 13,
+          "turnSpeed": 90,
+          "smoothing": 0.2
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Sun",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [-60.0, 30.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "light": {
+        "color": [1.0, 0.95, 0.88],
+        "intensity": 1.05
+      }
+    },
+    {
+      "id": 3,
+      "name": "Game",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "script": {
+        "script": {
+          "id": "27d46d09-1a50-4def-9d51-4061e93b03d9",
+          "path": "scripts/shooter/director.lua"
+        },
+        "properties": {
+          "waves": [
+            {
+              "grunt": 4
+            },
+            {
+              "grunt": 4,
+              "runner": 3
+            },
+            {
+              "grunt": 5,
+              "runner": 4,
+              "tank": 1
+            },
+            {
+              "grunt": 6,
+              "runner": 6,
+              "tank": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Floor",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [30.0, 1.0, 30.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "path": "builtin:plane"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f20b2d7c-aa8f-412f-bc62-937eeab06309",
+            "path": "textures/checker.png"
+          },
+          "specular": 0.05,
+          "shininess": 32,
+          "uvScale": [3.75, 3.75]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, -0.5, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 5,
+      "name": "Walls",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 6,
+      "name": "Wall North",
+      "parent": 5,
+      "transform": {
+        "position": [0.0, 1.0, -15.5],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [32.0, 2.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.42, 0.45, 0.52],
+          "albedo": null,
+          "specular": 0.1,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 7,
+      "name": "Wall South",
+      "parent": 5,
+      "transform": {
+        "position": [0.0, 1.0, 15.5],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [32.0, 2.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.42, 0.45, 0.52],
+          "albedo": null,
+          "specular": 0.1,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 8,
+      "name": "Wall West",
+      "parent": 5,
+      "transform": {
+        "position": [-15.5, 1.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 2.0, 30.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.42, 0.45, 0.52],
+          "albedo": null,
+          "specular": 0.1,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 9,
+      "name": "Wall East",
+      "parent": 5,
+      "transform": {
+        "position": [15.5, 1.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 2.0, 30.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.42, 0.45, 0.52],
+          "albedo": null,
+          "specular": 0.1,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 10,
+      "name": "Cover",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 11,
+      "name": "Pillar 1",
+      "parent": 10,
+      "transform": {
+        "position": [-6.0, 1.5, -6.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.4, 3.0, 1.4]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.55, 0.55, 0.6],
+          "albedo": null,
+          "specular": 0.2,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 12,
+      "name": "Pillar 2",
+      "parent": 10,
+      "transform": {
+        "position": [6.0, 1.5, -6.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.4, 3.0, 1.4]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.55, 0.55, 0.6],
+          "albedo": null,
+          "specular": 0.2,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 13,
+      "name": "Pillar 3",
+      "parent": 10,
+      "transform": {
+        "position": [-6.0, 1.5, 6.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.4, 3.0, 1.4]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.55, 0.55, 0.6],
+          "albedo": null,
+          "specular": 0.2,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 14,
+      "name": "Pillar 4",
+      "parent": 10,
+      "transform": {
+        "position": [6.0, 1.5, 6.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.4, 3.0, 1.4]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.55, 0.55, 0.6],
+          "albedo": null,
+          "specular": 0.2,
+          "shininess": 32,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 15,
+      "name": "Crate 1",
+      "parent": 10,
+      "transform": {
+        "position": [-10.0, 0.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 16,
+      "name": "Crate 2",
+      "parent": 10,
+      "transform": {
+        "position": [-9.0, 0.5, 1.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 17,
+      "name": "Crate 3",
+      "parent": 10,
+      "transform": {
+        "position": [10.0, 0.5, -1.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 18,
+      "name": "Crate 4",
+      "parent": 10,
+      "transform": {
+        "position": [10.0, 1.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 2.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 19,
+      "name": "Crate 5",
+      "parent": 10,
+      "transform": {
+        "position": [0.0, 0.5, -10.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 20,
+      "name": "Crate 6",
+      "parent": 10,
+      "transform": {
+        "position": [1.0, 0.5, -10.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 21,
+      "name": "Crate 7",
+      "parent": 10,
+      "transform": {
+        "position": [0.0, 0.5, 10.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "f00b40e2-f426-49c0-a567-303059571361",
+            "path": "textures/crate.png"
+          },
+          "specular": 0.1,
+          "shininess": 16,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      }
+    },
+    {
+      "id": 22,
+      "name": "Barrel 1",
+      "parent": 10,
+      "transform": {
+        "position": [-3.0, 0.0, 9.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "e6a718e7-8488-4f51-b644-b368998b7ad2",
+          "path": "models/barrel.obj"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "dd43a532-7693-4731-a1e3-a3be7558841e",
+            "path": "textures/barrel.png"
+          },
+          "specular": 0.2,
+          "shininess": 24,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.38, 0.5, 0.38],
+        "radius": 0.5,
+        "center": [0.0, 0.5, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      }
+    },
+    {
+      "id": 23,
+      "name": "Barrel 2",
+      "parent": 10,
+      "transform": {
+        "position": [3.0, 0.0, -9.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "e6a718e7-8488-4f51-b644-b368998b7ad2",
+          "path": "models/barrel.obj"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [1.0, 1.0, 1.0],
+          "albedo": {
+            "id": "dd43a532-7693-4731-a1e3-a3be7558841e",
+            "path": "textures/barrel.png"
+          },
+          "specular": 0.2,
+          "shininess": 24,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.38, 0.5, 0.38],
+        "radius": 0.5,
+        "center": [0.0, 0.5, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      }
+    },
+    {
+      "id": 24,
+      "name": "Spawn Points",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 25,
+      "name": "Spawn 1",
+      "parent": 24,
+      "transform": {
+        "position": [-13.0, 0.0, -13.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 26,
+      "name": "Spawn 2",
+      "parent": 24,
+      "transform": {
+        "position": [13.0, 0.0, -13.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 27,
+      "name": "Spawn 3",
+      "parent": 24,
+      "transform": {
+        "position": [-13.0, 0.0, 13.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 28,
+      "name": "Spawn 4",
+      "parent": 24,
+      "transform": {
+        "position": [13.0, 0.0, 13.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 29,
+      "name": "Pickups",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "id": 30,
+      "name": "Health Pack",
+      "parent": 29,
+      "transform": {
+        "position": [-11.0, 0.6, -11.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.6]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.3, 0.95, 0.4],
+          "albedo": null,
+          "specular": 0.6,
+          "shininess": 48,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "00aed2d6-6c95-4848-8fec-507fa90a1af5",
+          "path": "scripts/shooter/health_pack.lua"
+        },
+        "properties": {
+          "amount": 30,
+          "respawn": 15
+        }
+      }
+    },
+    {
+      "id": 31,
+      "name": "Health Pack",
+      "parent": 29,
+      "transform": {
+        "position": [11.0, 0.6, 11.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.6, 0.6, 0.6]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.3, 0.95, 0.4],
+          "albedo": null,
+          "specular": 0.6,
+          "shininess": 48,
+          "uvScale": [1.0, 1.0]
+        }
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": true
+      },
+      "script": {
+        "script": {
+          "id": "00aed2d6-6c95-4848-8fec-507fa90a1af5",
+          "path": "scripts/shooter/health_pack.lua"
+        },
+        "properties": {
+          "amount": 30,
+          "respawn": 15
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Player",
+      "transform": {
+        "position": [0.0, 0.8, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [0.4, 0.8, 0.4],
+        "radius": 0.5,
+        "center": [0.0, 0.0, 0.0],
+        "isTrigger": false
+      },
+      "rigidBody": {
+        "velocity": [0.0, 0.0, 0.0],
+        "gravityScale": 1,
+        "kinematic": false
+      },
+      "script": {
+        "script": {
+          "id": "cc8696ef-e3d8-4c97-9c17-bcbf5ab3c33e",
+          "path": "scripts/shooter/player.lua"
+        },
+        "properties": {
+          "health": 100,
+          "speed": 6,
+          "fireRate": 7,
+          "bulletSpeed": 24,
+          "damage": 1,
+          "camera": "Main Camera"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Model",
+      "parent": 32,
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.8, 1.6, 0.8]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.25, 0.5, 1.0],
+          "albedo": null,
+          "specular": 0.5,
+          "shininess": 48,
+          "uvScale": [1.0, 1.0]
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Gun",
+      "parent": 33,
+      "transform": {
+        "position": [0.0, 0.06, -0.75],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [0.25, 0.08, 0.6]
+      },
+      "meshRenderer": {
+        "mesh": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "path": "builtin:cube"
+        },
+        "visible": true,
+        "material": {
+          "baseColor": [0.15, 0.15, 0.17],
+          "albedo": null,
+          "specular": 0.8,
+          "shininess": 96,
+          "uvScale": [1.0, 1.0]
+        }
+      }
+    }
+  ]
+}

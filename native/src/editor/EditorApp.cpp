@@ -9,6 +9,7 @@
 #include <imgui_impl_opengl3.h>
 #include <imgui_internal.h> // DockBuilder: lays out the default panels in code
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 
@@ -43,6 +44,7 @@ void EditorApp::onStart() {
     sceneRenderer_ = std::make_unique<SceneRenderer>(*renderer_);
     sceneRenderer_->showIcons = true;
     viewportTarget_ = std::make_unique<Framebuffer>(640, 360);
+    hudRenderer_ = std::make_unique<HudRenderer>();
     registry_.scan();
     assets_ = std::make_unique<AssetManager>(registry_);
     initImGui();
@@ -107,7 +109,19 @@ void EditorApp::onFramebufferResize(int, int) {
 void EditorApp::onBeginFrame(double frameSeconds) {
     // Scripts get the keyboard only while the mouse is over the viewport (so
     // typing in the inspector doesn't move the player) and not while flying.
-    if (runtime_) runtime_->frame(input(), frameSeconds, viewportHovered_ && !flying_);
+    if (!runtime_) return;
+    // Aiming: the mouse over the viewport image, through the game camera.
+    ScriptPointer pointer;
+    const Entity camera = doc_.scene.primaryCamera();
+    if (gameView_ && !camera.isNull() && imguiReady_) {
+        const ImVec2 mouse = ImGui::GetIO().MousePos;
+        const float aspect = viewportImageSize_.x / std::max(viewportImageSize_.y, 1.0f);
+        runtime_->hud().setAspect(aspect);
+        pointer = makePointer(Vec2(mouse.x, mouse.y), viewportImagePos_, viewportImageSize_,
+                              cameraViewFor(doc_.scene, camera, aspect), runtime_->hud().width);
+    }
+    runtime_->setPointer(pointer);
+    runtime_->frame(input(), frameSeconds, viewportHovered_ && !flying_);
 }
 
 void EditorApp::onFixedUpdate(double dt) {
@@ -145,6 +159,12 @@ void EditorApp::onUpdate(double frameSeconds) {
         });
     }
     renderer_->reloadShadersIfChanged(frameSeconds);
+    if (runtime_ && runtime_->takeRestartRequest()) {
+        deferred_.push_back([this] {
+            stopPlay();
+            startPlay();
+        });
+    }
 }
 
 void EditorApp::onRender(double alpha) {

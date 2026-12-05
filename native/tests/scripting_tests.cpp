@@ -248,6 +248,30 @@ TEST_SUITE("scripting") {
         CHECK(zoneVisitor == "Zone"); // a C++ listener heard the script's event
     }
 
+    TEST_CASE("an entity spawned already touching something still gets its enter callback") {
+        // Found by playing: bullets fired point-blank into an enemy did nothing,
+        // because the bullet's script didn't exist yet when the contact began.
+        World w;
+        w.write("gun.lua", R"(
+            local G = {}
+            function G:onStart()
+                scene.spawn{ name = "Shot", collider = { shape = "sphere", radius = 0.5, isTrigger = true },
+                             script = { script = "scripts/shot.lua" } }
+            end
+            return G)");
+        w.write("shot.lua", R"(
+            local S = {}
+            function S:onStart() self.ready = true end
+            function S:onTriggerEnter(other) game.status("hit " .. other:name() .. " ready=" .. tostring(self.ready)) end
+            return S)");
+        w.start();
+        const Entity target = w.scene.createEntity("Target");
+        w.scene.add<Collider>(target); // at the origin, where the shot appears
+        w.withScript("Gun", "gun.lua");
+        w.steps(1);
+        CHECK(w.runtime->status() == "hit Target ready=true"); // onStart ran first, then the callback
+    }
+
     TEST_CASE("input: a key press reaches exactly one step; unknown names are errors") {
         World w;
         w.write("jumper.lua", R"(
@@ -323,5 +347,51 @@ TEST_SUITE("scripting") {
         CHECK(scene.findByName("Coin 3").isNull()); // collected, and destroyed
         CHECK(runtime.status().rfind("Coins: 1 / 10", 0) == 0);
         CHECK(runtime.scripts().errorCount() == 0);
+    }
+
+    TEST_CASE("the arena shooter plays: aiming kills enemies, waves advance, the HUD shows the score") {
+        AssetRegistry registry(assetDirectory());
+        registry.scan();
+        const SceneSerializer serializer(&registry);
+        Scene scene;
+        std::string error;
+        REQUIRE_MESSAGE(serializer.load(assetDirectory() + "/scenes/arena.scene.json", scene, &error), error);
+        GameRuntime runtime(scene, registry, serializer);
+        Input input;
+        input.onMouseButton(MouseButton::Left, true); // hold the trigger down the whole time
+
+        // A stand-in for a player with a mouse: every frame, aim straight down
+        // at an enemy (the first one the scene finds).
+        int frames = 0;
+        for (; frames < 60 * 120; ++frames) { // at most two minutes of game time
+            ScriptPointer pointer;
+            const Entity enemy = scene.findByName("Enemy");
+            if (!enemy.isNull()) {
+                const Vec3 p = scene.worldPosition(enemy);
+                pointer.valid = true;
+                pointer.hud = Vec2(640.0f, 360.0f);
+                pointer.ray = Ray{Vec3(p.x, 20.0f, p.z), Vec3(0.0f, -1.0f, 0.0f)};
+            }
+            runtime.setPointer(pointer);
+            runtime.frame(input, Dt);
+            runtime.fixedStep(Dt);
+            input.endFrame();
+            const std::string status = runtime.status();
+            if (status.rfind("WON", 0) == 0 || status.rfind("LOST", 0) == 0) break;
+        }
+        const std::string status = runtime.status();
+        MESSAGE("after ", frames, " steps: ", status);
+        CHECK(runtime.scripts().errorCount() == 0);
+        // At least the first wave fell to the aim-bot, and points were scored.
+        CHECK(status.find("wave 1/4") == std::string::npos);
+        CHECK(status.find("score 0") == std::string::npos);
+        // The HUD has the director's score and the player's health bar text.
+        bool sawScore = false, sawHealth = false;
+        for (const HudCommand& c : runtime.hud().commands) {
+            sawScore |= c.text.rfind("SCORE", 0) == 0;
+            sawHealth |= c.text.rfind("HEALTH", 0) == 0;
+        }
+        CHECK(sawScore);
+        CHECK(sawHealth);
     }
 }

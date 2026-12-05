@@ -59,6 +59,7 @@ add_library(XordorEngine STATIC
   src/render/FlyCameraController.cpp
   src/render/ForwardRenderer.cpp
   src/render/Framebuffer.cpp
+  src/render/Hud.cpp
   src/render/GLCheck.cpp
   src/render/Image.cpp
   src/render/Mesh.cpp

@@ -1,14 +1,15 @@
 // The Xordor game player: runs a scene the way a finished game would. No
 // editor, no free camera: the scene's own camera, scripts and physics.
 //
-//   game                                  plays assets/scenes/playground.scene.json
+//   game                                  plays assets/scenes/arena.scene.json (the shooter)
 //   game scenes/other.scene.json          plays another scene
 //   game --frames 600 --screenshot a.png  automated run (for checks)
 //
 // Keys the player itself handles: R restarts the scene, F12 saves a
 // screenshot, Esc quits. Everything else is up to the scene's scripts.
 //
-// Phase 7 builds the sample shooter on top of this.
+// Scripts draw the HUD (render/Hud.h) and aim with the mouse: each frame
+// this program tells the runtime where the cursor points into the world.
 
 #include "assets/AssetManager.h"
 #include "assets/AssetRegistry.h"
@@ -18,6 +19,7 @@
 #include "core/Paths.h"
 #include "core/Screenshot.h"
 #include "render/ForwardRenderer.h"
+#include "render/Hud.h"
 #include "scene/SceneRenderer.h"
 #include "scripting/GameRuntime.h"
 
@@ -31,7 +33,7 @@ using namespace Engine;
 namespace {
 
 struct Options {
-    std::string scenePath = "scenes/playground.scene.json";
+    std::string scenePath = "scenes/arena.scene.json";
     long long frames = 0;
     std::string screenshotPath;
     bool vsync = true;
@@ -46,6 +48,7 @@ protected:
     void onStart() override {
         renderer_ = std::make_unique<ForwardRenderer>();
         sceneRenderer_ = std::make_unique<SceneRenderer>(*renderer_);
+        hudRenderer_ = std::make_unique<HudRenderer>();
         const IVec2 fb = window().framebufferSize();
         renderer_->setViewport(fb.x, fb.y);
         registry_.scan();
@@ -56,6 +59,18 @@ protected:
     }
 
     void onBeginFrame(double frameSeconds) override {
+        // Where the mouse points, through the scene's camera, for aiming.
+        const IVec2 win = window().windowSize();
+        const IVec2 fb = window().framebufferSize();
+        const float aspect = fb.y > 0 ? static_cast<float>(fb.x) / static_cast<float>(fb.y) : 1.0f;
+        runtime_->hud().setAspect(aspect);
+        const Entity camera = scene_.primaryCamera();
+        ScriptPointer pointer;
+        if (!camera.isNull()) {
+            pointer = makePointer(input().mousePosition(), Vec2(0.0f), Vec2(win), cameraViewFor(scene_, camera, aspect),
+                                  runtime_->hud().width);
+        }
+        runtime_->setPointer(pointer);
         runtime_->frame(input(), frameSeconds);
     }
 
@@ -65,7 +80,7 @@ protected:
 
     void onUpdate(double frameSeconds) override {
         if (input().wasKeyPressed(Key::Escape)) quit();
-        if (input().wasKeyPressed(Key::R)) restart();
+        if (input().wasKeyPressed(Key::R) || runtime_->takeRestartRequest()) restart();
         if (input().wasKeyPressed(Key::F12)) screenshotRequested_ = true;
         titleTimer_ += frameSeconds;
         if (titleTimer_ > 0.25) {
@@ -78,6 +93,7 @@ protected:
         const IVec2 fb = window().framebufferSize();
         if (fb.x == 0 || fb.y == 0) return;
         sceneRenderer_->render(scene_, *assets_, static_cast<float>(fb.x) / static_cast<float>(fb.y), static_cast<float>(alpha));
+        hudRenderer_->draw(runtime_->hud(), fb.x, fb.y);
         const bool lastFrame = options_.frames > 0 && stats().frame + 1 == options_.frames;
         if (screenshotRequested_ || (lastFrame && !options_.screenshotPath.empty())) {
             saveScreenshot(options_.screenshotPath.empty() ? "screenshot.png" : options_.screenshotPath, fb.x, fb.y);
@@ -113,6 +129,7 @@ private:
     // Destroyed before the window (see Application): GPU objects in here.
     std::unique_ptr<ForwardRenderer> renderer_;
     std::unique_ptr<SceneRenderer> sceneRenderer_;
+    std::unique_ptr<HudRenderer> hudRenderer_;
     std::unique_ptr<AssetManager> assets_;
     std::unique_ptr<GameRuntime> runtime_;
     bool screenshotRequested_ = false;

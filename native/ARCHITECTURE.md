@@ -16,12 +16,12 @@ Each folder under `src/` is a module. A module may only depend on the modules ab
 
 ```
 core/       Log, Assert, Math (GLM wrapper), Geometry, Time, Input, Window, App (Phases 1-3)
-render/     Shader, Mesh, Texture, Camera, ForwardRenderer                        (Phase 2)
+render/     Shader, Mesh, Texture, Camera, ForwardRenderer, Framebuffer, Hud     (Phases 2, 5, 7)
 scene/      Entity, Registry, Scene, components, SceneRenderer, collision         (Phases 3 and 6)
 assets/     AssetRegistry (.meta GUIDs), AssetManager caches, OBJ/glTF import, JSON scenes (Phase 4)
 scripting/  ScriptHost (Lua + sol2 bindings), GameRuntime                       (Phase 6)
 editor/     Editor app: docking, viewport, outliner, inspector, undo/redo         (Phase 5)
-game/       The sample shooter, built only on the public engine API               (Phase 7)
+game/       The game player; the shooter itself is a scene + Lua scripts in assets (Phase 7)
 sandbox/    A playground app that grows with each phase
 ```
 

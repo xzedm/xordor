@@ -181,4 +181,4 @@ The snapshot is the same JSON a scene file holds, so restoring it is just loadin
 - **Scripts reload; scenes and assets don't while playing.** Restart (R) to pick up a changed level.
 - Tested on Linux with Mesa only; the Windows and macOS commands follow the same CMake flow but weren't run here.
 
-**Next: Phase 7, the sample game.** A small arena shooter built only from the engine's public pieces: mouse-aim shooting with spawned projectiles, enemies with simple AI scripts, health and damage events, a HUD, waves, and a win / lose loop, as a scene plus scripts that open in the editor like any other.
+**Next: [Phase 7, the sample game](phase-7.md).** A small arena shooter built only from the engine's public pieces: mouse-aim shooting with spawned projectiles, enemies with simple AI scripts, health and damage events, a HUD, waves, and a win / lose loop, as a scene plus scripts that open in the editor like any other.

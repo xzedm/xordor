@@ -17,6 +17,9 @@
 //   self.props    the Script component's properties, editable per entity
 // whose missing fields are looked up in the class table (a Lua metatable).
 //
+// Scripts can also call each other: other:send("takeDamage", 10) calls
+// takeDamage(self, 10) on the other entity's script, if it has one.
+//
 // Callbacks, all optional:
 //   onStart(self)                 once, before the first onUpdate
 //   onUpdate(self, dt)            every fixed step (dt is always the same)
@@ -41,7 +44,9 @@
 
 #include "assets/AssetRegistry.h"
 #include "assets/SceneSerializer.h"
+#include "core/Geometry.h"
 #include "core/InputBuffer.h"
+#include "render/Hud.h"
 #include "scene/Events.h"
 #include "scene/Scene.h"
 
@@ -50,11 +55,20 @@
 
 namespace Engine {
 
+// Where the mouse is, as the host program sees it. Scripts use it to aim:
+// input.mousePosition() (HUD units) and input.mouseRay() (a ray from the
+// camera through the cursor into the world).
+struct ScriptPointer {
+    bool valid = false; // false: the mouse isn't over the game view
+    Vec2 hud{0.0f};
+    Ray ray;
+};
+
 class ScriptHost {
 public:
     // None of these are owned; all must outlive the host.
     ScriptHost(Scene& scene, const AssetRegistry& registry, const SceneSerializer& serializer, EventBus& events,
-               const InputBuffer& input);
+               const InputBuffer& input, HudCanvas& hud, const ScriptPointer& pointer);
     ~ScriptHost();
     ScriptHost(const ScriptHost&) = delete;
     ScriptHost& operator=(const ScriptHost&) = delete;
@@ -76,6 +90,9 @@ public:
     double time() const;
     // Number of script errors so far (each failing instance counts once).
     int errorCount() const;
+    // A script called game.restart(); the host program decides what that
+    // means (reload the scene). Reading it clears it.
+    bool takeRestartRequest();
 
     struct Impl; // defined in ScriptHost.cpp
 

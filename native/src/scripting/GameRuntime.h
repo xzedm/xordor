@@ -22,11 +22,18 @@
 #include "assets/SceneSerializer.h"
 #include "core/Input.h"
 #include "core/InputBuffer.h"
+#include "render/Camera.h"
 #include "scene/Events.h"
 #include "scene/Physics.h"
 #include "scripting/ScriptHost.h"
 
 namespace Engine {
+
+// The pointer for scripts, from a mouse position inside a view: `mouse` and
+// `viewPosition` / `viewSize` in the same units (window pixels, say), the
+// camera the view shows, and the HUD canvas width for that view's shape.
+ScriptPointer makePointer(const Vec2& mouse, const Vec2& viewPosition, const Vec2& viewSize, const CameraView& camera,
+                          float hudWidth);
 
 class GameRuntime {
 public:
@@ -42,6 +49,10 @@ public:
     EventBus& events() { return events_; }
     ScriptHost& scripts() { return scripts_; }
     InputBuffer& input() { return input_; }
+    HudCanvas& hud() { return hud_; }
+    // Each frame, from the host program: where the mouse points (for aiming).
+    void setPointer(const ScriptPointer& pointer) { pointer_ = pointer; }
+    bool takeRestartRequest() { return scripts_.takeRestartRequest(); }
     const std::string& status() const { return scripts_.status(); }
 
 private:
@@ -50,6 +61,8 @@ private:
     EventBus events_;
     ContactTracker contacts_;
     InputBuffer input_;
+    HudCanvas hud_;
+    ScriptPointer pointer_;
     ScriptHost scripts_; // last: it refers to the members above
 };
 

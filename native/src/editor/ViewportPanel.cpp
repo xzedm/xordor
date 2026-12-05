@@ -83,6 +83,10 @@ void EditorApp::drawViewport() {
     sceneRenderer_->selected = playing() && gameView_ ? NullEntity : selected();
     sceneRenderer_->showIcons = !(playing() && gameView_);
     sceneRenderer_->renderView(doc_.scene, *assets_, view, alpha);
+    if (playing() && gameView_) {
+        runtime_->hud().setAspect(aspect);
+        hudRenderer_->draw(runtime_->hud(), width, height); // the game's HUD, into the same image
+    }
     Framebuffer::bindDefault();
 
     // OpenGL's row 0 is the bottom, ImGui's top: flip v when showing it.
@@ -90,6 +94,8 @@ void EditorApp::drawViewport() {
     ImGui::Image(static_cast<ImTextureID>(static_cast<std::intptr_t>(viewportTarget_->colorTexture())),
                  ImVec2(static_cast<float>(width), static_cast<float>(height)), ImVec2(0, 1), ImVec2(1, 0));
     viewportHovered_ = ImGui::IsItemHovered();
+    viewportImagePos_ = Vec2(imagePos.x, imagePos.y);
+    viewportImageSize_ = Vec2(static_cast<float>(width), static_cast<float>(height));
     const Vec2 pos(imagePos.x, imagePos.y);
     const Vec2 size(static_cast<float>(width), static_cast<float>(height));
     const ImGuiIO& io = ImGui::GetIO();
@@ -155,23 +161,29 @@ void EditorApp::drawViewport() {
         pickAt(mouse, pos, size);
     }
 
-    // ---- a small overlay with numbers
+    // ---- a small overlay with numbers (top-left), unless the game's own HUD
+    // is showing there: then the editor's notes go to the bottom instead.
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    const bool gameHud = playing() && gameView_;
     char overlay[160];
-    std::snprintf(overlay, sizeof overlay, "%.0f FPS   %zu entities   %d draws   camera %.1f m/s", stats().fps,
-                  doc_.scene.entityCount(), renderer_->stats().drawCalls, flyController_.speed);
-    ImGui::GetWindowDrawList()->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 6.0f), IM_COL32(255, 255, 255, 200), overlay);
+    std::snprintf(overlay, sizeof overlay, "%.0f FPS   %zu entities   %d draws", stats().fps, doc_.scene.entityCount(),
+                  renderer_->stats().drawCalls);
+    if (!gameHud) {
+        draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 6.0f), IM_COL32(255, 255, 255, 200), overlay);
+    }
     if (playing()) {
         // An orange frame and a reminder that this is a temporary copy.
-        ImDrawList* draw = ImGui::GetWindowDrawList();
         draw->AddRect(imagePos, ImVec2(imagePos.x + size.x, imagePos.y + size.y), IM_COL32(255, 140, 40, 255), 0.0f, 0, 3.0f);
-        draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 24.0f), IM_COL32(255, 170, 80, 255),
-                      "PLAYING: changes are thrown away on Stop. Mouse over the view for the game's keys.");
-        if (!runtime_->status().empty()) {
-            draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 42.0f), IM_COL32(255, 255, 255, 230), runtime_->status().c_str());
+        const std::string note = std::string("PLAYING (changes are thrown away on Stop)   ") + overlay;
+        const ImVec2 noteSize = ImGui::CalcTextSize(note.c_str());
+        draw->AddText(ImVec2(imagePos.x + (size.x - noteSize.x) * 0.5f, imagePos.y + size.y - noteSize.y - 8.0f),
+                      IM_COL32(255, 170, 80, 255), note.c_str());
+        if (!gameHud && !runtime_->status().empty()) {
+            draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 24.0f), IM_COL32(255, 255, 255, 230), runtime_->status().c_str());
         }
     } else if (sel.isNull()) {
-        ImGui::GetWindowDrawList()->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 24.0f), IM_COL32(255, 255, 255, 140),
-                                            "Click to select. Right mouse + WASD to fly.");
+        draw->AddText(ImVec2(imagePos.x + 8.0f, imagePos.y + 24.0f), IM_COL32(255, 255, 255, 140),
+                      "Click to select. Right mouse + WASD to fly.");
     }
     ImGui::End();
 }

@@ -39,6 +39,7 @@
 #include "render/FlyCameraController.h"
 #include "render/ForwardRenderer.h"
 #include "render/Framebuffer.h"
+#include "render/Hud.h"
 #include "scene/SceneRenderer.h"
 #include "scripting/GameRuntime.h"
 
@@ -51,7 +52,7 @@
 namespace Engine {
 
 struct EditorOptions {
-    std::string scenePath = "scenes/playground.scene.json"; // relative to the assets folder
+    std::string scenePath = "scenes/arena.scene.json"; // relative to the assets folder
     long long frames = 0;         // stop after this many frames (automated checks)
     std::string screenshotPath;   // saved on the last frame of a --frames run
     std::string select;           // select the entity with this name at start
@@ -155,6 +156,9 @@ private:
     std::unique_ptr<SceneRenderer> sceneRenderer_;
     std::unique_ptr<AssetManager> assets_;
     std::unique_ptr<Framebuffer> viewportTarget_;
+    std::unique_ptr<HudRenderer> hudRenderer_;
+    Vec2 viewportImagePos_{0.0f};  // where the viewport image was last drawn (ImGui units)
+    Vec2 viewportImageSize_{1.0f};
 
     // Viewport
     Camera camera_;

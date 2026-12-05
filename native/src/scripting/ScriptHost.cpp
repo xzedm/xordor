@@ -41,6 +41,9 @@ struct ScriptHost::Impl {
     const SceneSerializer& serializer;
     EventBus& events;
     const InputBuffer& input;
+    HudCanvas& hud;
+    const ScriptPointer& pointer;
+    bool restartRequested = false;
 
     sol::state lua;
 
@@ -70,8 +73,9 @@ struct ScriptHost::Impl {
     double watchTimer = 0.0;
     long long budget = InstructionBudget;
 
-    Impl(Scene& s, const AssetRegistry& r, const SceneSerializer& ser, EventBus& e, const InputBuffer& in)
-        : scene(s), registry(r), serializer(ser), events(e), input(in) {}
+    Impl(Scene& s, const AssetRegistry& r, const SceneSerializer& ser, EventBus& e, const InputBuffer& in, HudCanvas& h,
+         const ScriptPointer& p)
+        : scene(s), registry(r), serializer(ser), events(e), input(in), hud(h), pointer(p) {}
 
     // ------------------------------------------------------------ helpers
     Entity resolve(const EntityRef& ref) const {
@@ -115,11 +119,27 @@ struct ScriptHost::Impl {
     }
 
     void onContact(SceneId self, SceneId other, bool began, bool trigger, const Vec3& normal) {
-        const auto it = instances.find(self);
         const Entity otherEntity = scene.findById(other);
         // No callbacks about an entity that's already gone (a collected coin
         // "ending" its contact with the player): the script couldn't use it.
-        if (it == instances.end() || otherEntity.isNull()) return;
+        if (otherEntity.isNull()) return;
+        auto it = instances.find(self);
+        if (it == instances.end()) {
+            // An entity spawned during this step has no script instance yet
+            // (they're normally made at the start of the next step). If it
+            // touched something right away, like a bullet fired point-blank,
+            // that "began" would be lost for good. So start its script now.
+            const Entity e = scene.findById(self);
+            const Script* script = e.isNull() ? nullptr : scene.tryGet<Script>(e);
+            if (!script) return;
+            Instance* inst = instanceFor(e, *script);
+            if (!inst->started && !inst->broken) {
+                inst->started = true;
+                call(self, *inst, "onStart");
+            }
+            it = instances.find(self);
+            if (it == instances.end()) return;
+        }
         const EntityRef otherRef{this, other};
         if (trigger) {
             call(self, it->second, began ? "onTriggerEnter" : "onTriggerExit", otherRef);
@@ -335,6 +355,33 @@ void ScriptHost::Impl::bind() {
         // Destroyed at the end of the step, so code after this line in the
         // same update still works with the entity.
         "destroy", [](const EntityRef& r) { r.host->pendingDestroy.push_back(r.id); },
+        // other:has("rigidBody"): does it have this component (by its scene-file key)?
+        "has", [](const EntityRef& r, const std::string& key) {
+            return r.host->serializer.hasComponent(r.host->scene, r.host->resolve(r), key);
+        },
+        // other:send("takeDamage", 10): call a function on the other entity's
+        // script. Returns what it returns, or nil if there's no such script or
+        // function, so callers don't need to know what the other entity is.
+        "send", [](const EntityRef& r, const std::string& name, sol::variadic_args args) -> sol::object {
+            Impl& h = *r.host;
+            r.host->resolve(r);
+            const auto it = h.instances.find(r.id);
+            if (it == h.instances.end() || it->second.broken) return sol::lua_nil;
+            Instance& inst = it->second;
+            sol::object f = inst.self[name];
+            if (f.get_type() != sol::type::function) return sol::lua_nil;
+            sol::protected_function pf = f;
+            const std::vector<sol::object> forwarded(args.begin(), args.end());
+            const sol::protected_function_result result = pf(inst.self, sol::as_args(forwarded));
+            if (!result.valid()) {
+                const sol::error error = result;
+                ENGINE_ERROR("Script error in ", h.label(inst, r.id), " (", name, ", called with send): ", error.what());
+                inst.broken = true;
+                ++h.errors;
+                return sol::lua_nil;
+            }
+            return result.get<sol::object>();
+        },
         sol::meta_function::equal_to, [](const EntityRef& a, const EntityRef& b) { return a.id == b.id; },
         sol::meta_function::to_string, [](const EntityRef& r) {
             const Entity e = r.host->scene.findById(r.id);
@@ -374,6 +421,31 @@ void ScriptHost::Impl::bind() {
     inputApi["mouseDown"] = [this](int button) { return input.mouseDown(static_cast<MouseButton>(button)); };
     inputApi["mousePressed"] = [this](int button) { return input.mousePressed(static_cast<MouseButton>(button)); };
     inputApi["mouseDelta"] = [this]() { return std::make_tuple(input.mouseDelta().x, input.mouseDelta().y); };
+    // Where the cursor is on the HUD canvas (720 tall, y down), or nil when
+    // it's outside the game view.
+    inputApi["mousePosition"] = [this]() -> std::tuple<sol::object, sol::object> {
+        if (!pointer.valid) return {sol::lua_nil, sol::lua_nil};
+        return {sol::make_object(lua, pointer.hud.x), sol::make_object(lua, pointer.hud.y)};
+    };
+    // The ray from the camera through the cursor: origin, direction. Aim by
+    // intersecting it with the ground (see scripts/shooter/player.lua).
+    inputApi["mouseRay"] = [this]() -> std::tuple<sol::object, sol::object> {
+        if (!pointer.valid) return {sol::lua_nil, sol::lua_nil};
+        return {sol::make_object(lua, pointer.ray.origin), sol::make_object(lua, pointer.ray.direction)};
+    };
+
+    // ---- hud (immediate mode: draw everything again each step)
+    sol::table hudApi = lua.create_named_table("hud");
+    hudApi["width"] = [this]() { return hud.width; };
+    hudApi["height"] = []() { return HudCanvas::Height; };
+    hudApi["rect"] = [this](float x, float y, float w, float h, float r, float g, float b, sol::optional<float> a) {
+        hud.rect(Vec2(x, y), Vec2(w, h), Vec4(r, g, b, a.value_or(1.0f)));
+    };
+    hudApi["text"] = [this](float x, float y, const std::string& text, float size, sol::optional<float> r,
+                            sol::optional<float> g, sol::optional<float> b, sol::optional<float> a) {
+        hud.text(Vec2(x, y), text, size, Vec4(r.value_or(1.0f), g.value_or(1.0f), b.value_or(1.0f), a.value_or(1.0f)));
+    };
+    hudApi["textWidth"] = [](const std::string& text, float size) { return HudCanvas::textWidth(text, size); };
 
     // ---- events (the same bus C++ uses, by name)
     sol::table eventsApi = lua.create_named_table("events");
@@ -422,6 +494,7 @@ void ScriptHost::Impl::bind() {
     sol::table gameApi = lua.create_named_table("game");
     gameApi["status"] = [this](const std::string& text) { status = text; };
     gameApi["time"] = [this]() { return time; };
+    gameApi["restart"] = [this]() { restartRequested = true; };
 }
 
 // ---------------------------------------------------------------- scripts and instances
@@ -490,8 +563,8 @@ ScriptHost::Impl::Instance* ScriptHost::Impl::instanceFor(Entity e, const Script
 // ---------------------------------------------------------------- ScriptHost
 
 ScriptHost::ScriptHost(Scene& scene, const AssetRegistry& registry, const SceneSerializer& serializer, EventBus& events,
-                       const InputBuffer& input)
-    : impl_(std::make_unique<Impl>(scene, registry, serializer, events, input)) {
+                       const InputBuffer& input, HudCanvas& hud, const ScriptPointer& pointer)
+    : impl_(std::make_unique<Impl>(scene, registry, serializer, events, input, hud, pointer)) {
     impl_->bind();
 }
 
@@ -502,6 +575,9 @@ ScriptHost::~ScriptHost() {
 void ScriptHost::update(float dt) {
     Impl& h = *impl_;
     h.time += dt;
+    // The HUD is immediate mode: each step's scripts draw it afresh. (A frame
+    // that runs no step keeps showing the last one.)
+    h.hud.clear();
     std::unordered_set<SceneId> alive;
     h.scene.registry().each<Script>([&](Entity e, Script& script) {
         const SceneId id = h.scene.idOf(e);
@@ -591,5 +667,11 @@ bool ScriptHost::run(const std::string& code, std::string* error) {
 const std::string& ScriptHost::status() const { return impl_->status; }
 double ScriptHost::time() const { return impl_->time; }
 int ScriptHost::errorCount() const { return impl_->errors; }
+
+bool ScriptHost::takeRestartRequest() {
+    const bool requested = impl_->restartRequested;
+    impl_->restartRequested = false;
+    return requested;
+}
 
 } // namespace Engine

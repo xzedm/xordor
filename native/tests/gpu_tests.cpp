@@ -15,6 +15,7 @@
 #include "render/Camera.h"
 #include "render/ForwardRenderer.h"
 #include "render/GLObject.h"
+#include "render/Hud.h"
 #include "render/Mesh.h"
 #include "render/Primitives.h"
 #include "render/Shader.h"
@@ -295,5 +296,35 @@ TEST_SUITE("gpu") {
         CHECK(assets.mesh(AssetId::generate()) == nullptr);
         CHECK(assets.texture(barrel) == nullptr); // a mesh isn't a texture
         CHECK(assets.mesh(AssetId{}) == nullptr);
+    }
+
+    TEST_CASE_FIXTURE(GpuFixture, "the HUD draws rectangles and text over the scene, top-left origin") {
+        renderer->beginFrame(camera, light, clear); // an empty scene: just the clear color
+        renderer->endFrame();
+        HudCanvas canvas;
+        canvas.setAspect(1.0f); // square target: canvas 720 x 720
+        canvas.rect(Vec2(0.0f), Vec2(360.0f), Vec4(1.0f));                      // the top-left quarter, white
+        canvas.rect(Vec2(360.0f, 0.0f), Vec2(360.0f), Vec4(1.0f, 0.0f, 0.0f, 0.5f)); // top-right, half-transparent red
+        canvas.text(Vec2(10.0f, 420.0f), "HUD", 200.0f, Vec4(0.0f, 1.0f, 0.0f, 1.0f));
+        HudRenderer hud;
+        hud.draw(canvas, Size, Size);
+
+        // OpenGL counts pixel rows from the bottom: the top-left quarter is high y, low x.
+        const Pixel topLeft = pixel(Size / 4, Size * 3 / 4);
+        CHECK(topLeft[0] > 250);
+        CHECK(topLeft[1] > 250);
+        const Pixel topRight = pixel(Size * 3 / 4, Size * 3 / 4);
+        CHECK(topRight[0] == doctest::Approx((255 + 64) / 2).epsilon(0.05)); // blended over the clear color
+        CHECK(topRight[1] == doctest::Approx(128 / 2).epsilon(0.05));
+        // The text left some green pixels in the lower half, and nothing else changed there.
+        int green = 0;
+        for (int y = 0; y < Size / 2; ++y) {
+            for (int x = 0; x < Size; ++x) {
+                const Pixel p = pixel(x, y);
+                if (p[1] > 240 && p[0] < 20) ++green;
+            }
+        }
+        CHECK(green > 50);
+        CHECK(HudCanvas::textWidth("HUD", 24.0f) > HudCanvas::textWidth("H", 24.0f));
     }
 }
